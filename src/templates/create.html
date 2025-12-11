@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Create User - User Management System{% endblock %}
+
+{% block content %}
+<div class="form-section">
+    <h2>Create New User</h2>
+    
+    <form method="POST" action="{{ url_for('create_user') }}" class="form">
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                required 
+                placeholder="Enter user name"
+                class="form-control"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                required 
+                placeholder="Enter user email"
+                class="form-control"
+            >
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Create User</button>
+            <a href="{{ url_for('list_users') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
