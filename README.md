@@ -11,23 +11,52 @@ A complete CRUD (Create, Read, Update, Delete) web application for managing user
 
 ## Project Structure
 ```
-py-sql-crud-app/
-├── src/                    # Application code
-│   ├── main.py             # Flask entry point
-│   ├── db.py               # Database connection
-│   ├── config.py           # Configuration
-│   ├── models/user.py      # User model
-│   ├── repositories/       # Data access layer
-│   ├── services/           # Business logic
-│   ├── templates/          # HTML pages
-│   └── static/style.css    # CSS styling
-├── tests/                  # Unit tests
-├── requirements.txt        # Python packages
-├── runtime.txt             # Python version
-├── Procfile                # Production startup
-├── .env                    # Local configuration
-├── .gitignore              # Git ignore rules
-└── README.md               # This file
+py_sql_crud/
+├── Procfile                     # Production startup
+├── README.md                    # This file
+├── requirements.txt             # Python packages
+├── runtime.txt                  # Python version
+│
+├── src/                         # Application source code
+│   ├── __init__.py
+│   ├── config.py                # App configuration
+│   ├── db.py                    # Database connection
+│   ├── main.py                  # Application entry point
+│   │
+│   ├── cli/                     # Command line interface
+│   │   ├── __init__.py
+│   │   ├── menu.py
+│   │   └── more_menu.py
+│   │
+│   ├── migrations/              # Database schema & seed data
+│   │   ├── schema.sql
+│   │   └── seed.sql
+│   │
+│   ├── models/                  # Database models
+│   │   ├── __init__.py
+│   │   └── user.py
+│   │
+│   ├── repositories/            # Data access layer
+│   │   ├── __init__.py
+│   │   └── user_repository.py
+│   │
+│   ├── services/                # Business logic layer
+│   │   ├── __init__.py
+│   │   └── user_service.py
+│   │
+│   ├── static/                  # Static assets
+│   │   └── style.css
+│   │
+│   └── templates/               # HTML templates
+│       ├── base.html
+│       ├── create.html
+│       ├── edit.html
+│       ├── index.html
+│       └── view.html
+│
+└── tests/                       # Unit tests
+    ├── __init__.py
+    └── test_user_crud.py
 ```
 
 ## Installation & Setup
@@ -56,7 +85,12 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 5. Run Application
+### 5. Initialize Database
+```bash
+python -c "import sqlite3; db = sqlite3.connect('app.db'); db.executescript(open('src/migrations/schema.sql').read()); db.executescript(open('src/migrations/seed.sql').read()); db.close()"
+```
+
+### 6. Run Application
 ```bash
 python src/main.py
 ```
