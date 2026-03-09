@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Create User - User Management System{% endblock %}
+
+{% block content %}
+<div class="form-section">
+    <h2>Create New User</h2>
+    
+    <form method="POST" action="{{ url_for('create_user') }}" class="form">
+        <div class="form-group">
+            <label for="name">Name * (max 72 characters)</label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                required 
+                maxlength="72"
+                placeholder="Enter user name"
+                class="form-control"
+            >
+            <div class="char-counter">
+                <span id="char-count">0</span>/72 characters
+            </div>
+            <small class="form-text">Maximum 72 characters</small>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email * (Gmail only)</label>
+            <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                required 
+                placeholder="example@gmail.com"
+                pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$"
+                title="Please enter a valid Gmail address (example@gmail.com)"
+                class="form-control"
+            >
+            <small class="form-text">Must be a valid Gmail address</small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Create User</button>
+            <a href="{{ url_for('list_users') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Character counter
+    const nameInput = document.getElementById('name');
+    const charCount = document.getElementById('char-count');
+    
+    nameInput.addEventListener('input', function() {
+        charCount.textContent = this.value.length;
+        
+        // Show warning if near limit
+        if (this.value.length > 65) {
+            charCount.parentElement.style.color = '#f39c12';
+        } else {
+            charCount.parentElement.style.color = '#666';
+        }
+    });
+</script>
+{% endblock %}

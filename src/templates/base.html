@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}User Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">User Management</h1>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('list_users') }}">Home</a></li>
+                <li><a href="{{ url_for('create_form') }}" class="btn-primary">+ New User</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <div class="container">
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <p>&copy; 2025 User Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Toast notification system
+        function showToast(message, type = 'success', duration = 3000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            // Remove after duration
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // Show success message if present
+        window.addEventListener('DOMContentLoaded', function() {
+            const successMessage = '{{ success_message }}';
+            const errorMessage = '{{ error_message }}';
+            
+            if (successMessage) {
+                showToast(successMessage, 'success', 4000);
+            }
+            if (errorMessage) {
+                showToast(errorMessage, 'error', 4000);
+            }
+        });
+    </script>
+</body>
+</html>
