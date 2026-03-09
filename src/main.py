@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session
 from services.user_service import UserService
 from models.user import User
 import os
@@ -18,7 +18,8 @@ user_service = UserService()
 def list_users():
     try:
         users = user_service.get_all_users()
-        return render_template('index.html', users=users)
+        success_message = session.pop('success_message', None)
+        return render_template('index.html', users=users, success_message=success_message)
     except Exception as e:
         return render_template('index.html', users=[], error=str(e))
 
@@ -34,11 +35,11 @@ def create_user():
         name = request.form.get('name', '').strip()
         email = request.form.get('email', '').strip()
         
-        if not name or not email:
-            return render_template('create.html', error='Name and Email are required'), 400
-        
         user_service.create_user(name, email)
+        session['success_message'] = 'User created successfully!'
         return redirect(url_for('list_users'))
+    except ValueError as e:
+        return render_template('create.html', error=str(e)), 400
     except Exception as e:
         return render_template('create.html', error=str(e)), 400
 
@@ -49,7 +50,8 @@ def view_user(user_id):
         user = user_service.get_user(user_id)
         if not user:
             return render_template('view.html', error='User not found'), 404
-        return render_template('view.html', user=user)
+        success_message = session.pop('success_message', None)
+        return render_template('view.html', user=user, success_message=success_message)
     except Exception as e:
         return render_template('view.html', error=str(e)), 500
 
@@ -71,12 +73,12 @@ def update_user(user_id):
         name = request.form.get('name', '').strip()
         email = request.form.get('email', '').strip()
         
-        if not name or not email:
-            user = user_service.get_user(user_id)
-            return render_template('edit.html', user=user, error='Name and Email are required'), 400
-        
         user_service.update_user(user_id, name, email)
+        session['success_message'] = 'User updated successfully!'
         return redirect(url_for('view_user', user_id=user_id))
+    except ValueError as e:
+        user = user_service.get_user(user_id)
+        return render_template('edit.html', user=user, error=str(e)), 400
     except Exception as e:
         user = user_service.get_user(user_id)
         return render_template('edit.html', user=user, error=str(e)), 400
@@ -90,9 +92,11 @@ def delete_user(user_id):
         print("[DELETE] Before delete, users:", user_service.get_all_users())
         user_service.delete_user(user_id)
         print("[DELETE] After delete, users:", user_service.get_all_users())
+        session['success_message'] = 'User deleted successfully!'
         return redirect(url_for('list_users'))
     except Exception as e:
         print(f"[DELETE] Error deleting user {user_id}:", e)
+        session['error_message'] = f'Error deleting user: {str(e)}'
         return redirect(url_for('list_users')), 500
 
 if __name__ == "__main__":
